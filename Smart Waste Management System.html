@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<!-- saved from url=(0138)file:///C:/Users/8371n/AppData/Local/Temp/MicrosoftEdgeDownloads/07df08ca-9066-410c-bdde-c67d643d5750/blackbox-output-code-7GSNJVSXVS.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Waste Management System</title>
+    <link href="./Smart Waste Management System_files/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .status-full { background: #fed7d7; color: #c53030; }
+        .status-medium { background: #fef5e7; color: #ed8936; }
+        .status-empty { background: #c6f6d5; color: #38a169; }
+
+        .bin-level {
+            height: 200px;
+            background: linear-gradient(to top, #e2e8f0 0%, #e2e8f0 70%, #48bb78 70%);
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .bin-level::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, #48bb78 0%, #48bb78 30%, transparent 30%);
+            height: 30%;
+            border-radius: 10px;
+        }
+
+        .bin-level.full::after { height: 90%; background: linear-gradient(to top, #f56565 0%, #f56565 90%, transparent 90%); }
+        .bin-level.medium::after { height: 60%; background: linear-gradient(to top, #ed8936 0%, #ed8936 60%, transparent 60%); }
+
+        .level-info {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+
+        .stat-item.total { border-color: #667eea; }
+        .stat-item.collected { border-color: #48bb78; }
+        .stat-item.overflow { border-color: #f56565; }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            height: 500px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .map-placeholder {
+            height: 100%;
+            background: linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .bin-marker {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #f56565;
+            border: 3px solid white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .bin-marker.medium { background: #ed8936; }
+        .bin-marker.empty { background: #48bb78; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary { background: #667eea; color: white; }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-danger { background: #f56565; color: white; }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .alert-danger { background: #fed7d7; color: #c53030; border-left: 4px solid #f56565; }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-recycle"></i> Smart Waste Management</h1>
+            <p>Real-time monitoring and management system</p>
+        </div>
+
+        <!-- Alert for overflow bins -->
+        <div id="overflowAlert" class="alert alert-danger" style="display: block;">
+            <i class="fas fa-exclamation-triangle"></i> 3 bins are at critical capacity! Immediate action required.
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Current Bin Status -->
+            <div class="card">
+                <h3><i class="fas fa-trash-alt"></i> Bin #001 - Main Street</h3>
+                <div id="bin1Level" class="bin-level empty">
+                    <div class="level-info">
+                        <div id="bin1Percent">35%</div>
+                        <div style="font-size: 0.9rem; font-weight: normal;">Filled</div>
+                    </div>
+                </div>
+                <span class="status-badge status-empty">EMPTY</span>
+                <div>Last updated: <span id="bin1Time">4 mins ago</span></div>
+            </div>
+
+            <!-- Collection Schedule -->
+            <div class="card">
+                <h3><i class="fas fa-calendar-alt"></i> Next Collection</h3>
+                <div style="text-align: center; font-size: 3rem; margin: 20px 0; color: #48bb78;">
+                    Tomorrow<br><small style="font-size: 1rem;">10:00 AM</small>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item total">
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">Bins Scheduled</div>
+                    </div>
+                    <div class="stat-item collected">
+                        <div class="stat-number">450kg</div>
+                        <div class="stat-label">Expected Collection</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Stats -->
+            <div class="card">
+                <h3><i class="fas fa-chart-bar"></i> System Stats</h3>
+                <div class="stats-grid">
+                    <div class="stat-item total">
+                        <div class="stat-number" data-total="127">122</div>
+                        <div class="stat-label">Total Bins</div>
+                    </div>
+                    <div class="stat-item collected">
+                        <div class="stat-number" data-collected="89">121</div>
+                        <div class="stat-label">Collected Today</div>
+                    </div>
+                    <div class="stat-item overflow">
+                        <div class="stat-number" data-overflow="3">2</div>
+                        <div class="stat-label">Overflow Alerts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="map-container">
+            <h3 style="margin-bottom: 20px; color: #4a5568;">
+                <i class="fas fa-map-marked-alt"></i> Live Bin Locations
+            </h3>
+            <div class="map-placeholder" id="map">
+                <div class="bin-marker" style="top: 20%; left: 30%;" data-status="full"></div>
+                <div class="bin-marker medium" style="top: 60%; left: 70%;" data-status="medium"></div>
+                <div class="bin-marker empty" style="top: 40%; left: 80%;" data-status="empty"></div>
+                <div class="bin-marker full" style="top: 80%; left: 20%;" data-status="full"></div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div style="text-align: center; padding: 30px 0;">
+            <div class="controls">
+                <button class="btn btn-primary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i> Refresh Data
+                </button>
+                <button class="btn btn-success" onclick="dispatchTruck()">
+                    <i class="fas fa-truck"></i> Dispatch Truck
+                </button>
+                <button class="btn btn-danger" onclick="clearAlerts()">
+                    <i class="fas fa-bell-slash"></i> Clear Alerts
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate real-time data updates
+        function updateBinLevel(binId, level) {
+            const binElement = document.getElementById(binId + 'Level');
+            const percentElement = document.getElementById(binId + 'Percent');
+            const timeElement = document.getElementById(binId + 'Time');
+            
+            binElement.className = 'bin-level ' + (level > 80 ? 'full' : level > 50 ? 'medium' : 'empty');
+            percentElement.textContent = level + '%';
+            timeElement.textContent = 'Just now';
+            
+            // Update status badge
+            const statusBadge = binElement.parentElement.querySelector('.status-badge');
+            statusBadge.className = 'status-badge status-' + (level > 80 ? 'full' : level > 50 ? 'medium' : 'empty');
+            statusBadge.textContent = level > 80 ? 'FULL' : level > 50 ? 'MEDIUM' : 'EMPTY';
+        }
+
+        function updateStats() {
+            document.querySelector('[data-total]').textContent = Math.floor(Math.random() * 20) + 120;
+            document.querySelector('[data-collected]').textContent = Math.floor(Math.random() * 50) + 80;
+            const overflow = Math.floor(Math.random() * 5);
+            document.querySelector('[data-overflow]').textContent = overflow;
+            
+            if (overflow > 0) {
+                document.getElementById('overflowAlert').style.display = 'block';
+            }
+        }
+
+        function refreshData() {
+            updateBinLevel('bin1', Math.floor(Math.random() * 100));
+            updateStats();
+            
+            // Animate refresh
+            document.querySelector('.btn-primary i').classList.add('fa-spin');
+            setTimeout(() => {
+                document.querySelector('.btn-primary i').classList.remove('fa-spin');
+            }, 1000);
+        }
+
+        function dispatchTruck() {
+            alert('🚚 Truck dispatched to nearest overflow bins!\n\nETA: 15 minutes');
+        }
+
+        function clearAlerts() {
+            document.getElementById('overflowAlert').style.display = 'none';
+        }
+
+        // Initialize and auto-refresh every 30 seconds
+        updateStats();
+        setInterval(() => {
+            updateBinLevel('bin1', Math.floor(Math.random() * 100));
+            updateStats();
+        }, 30000);
+
+        // Simulate live updates every 5 seconds
+        setInterval(() => {
+            const timeElement = document.getElementById('bin1Time');
+            const minutes = Math.floor(Math.random() * 10);
+            timeElement.textContent = minutes + ' mins ago';
+        }, 5000);
+    </script>
+
+</body></html>
